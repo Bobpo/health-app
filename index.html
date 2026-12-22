@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Workout log">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<title>Workout log</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d5fbf'/%3E%3Cpath d='M6 12v8M10 9v14M22 9v14M26 12v8M10 16h12' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#17202a;--ink2:#586574;--line:#d9dfe6;--field:#fff;--acc:#1d5fbf;--onacc:#fff;--tint:#e8f0fb;--good:#1a7048;--warn:#9a4a08;--warnbg:#fdf0e2;--bad:#b3261e}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12161b;--card:#1b2128;--ink:#ecf0f4;--ink2:#a3afbc;--line:#343d48;--field:#12161b;--acc:#8ab6f5;--onacc:#0d1b2e;--tint:#22324a;--good:#7fd1a5;--warn:#f3b57a;--warnbg:#38291a;--bad:#ff9d94}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0;line-height:1.2}
+h1{font-size:28px}h2{font-size:21px}h3{font-size:19px}
+p{margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--ink2);font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+button.on{background:var(--tint);border-color:var(--acc)}
+button.link{border:0;background:none;color:var(--acc);padding:8px 4px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);max-width:100%}
+input::placeholder{color:var(--ink2);opacity:.75}
+input.err{border:2px solid var(--bad)}
+textarea{width:100%;min-height:70px;display:block}
+label{font-size:13px;color:var(--ink2);display:block}
+label>input,label>select,label>textarea{display:block;margin-top:3px;color:var(--ink);font-size:16px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;margin:14px 0 6px;border-bottom:1px solid var(--line)}
+.clock{font:600 24px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.head{width:100%;border:0;background:none;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:10px}
+.head .muted{margin-top:2px}
+.state{font-size:14px;color:var(--ink2);text-align:right;white-space:nowrap}
+.state.done{color:var(--good);font-weight:600}.state.skip{color:var(--warn);font-weight:600}
+.body{padding:0 16px 16px}
+.set{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.set>.n{width:44px;font-size:14px;color:var(--ink2);padding-bottom:11px}
+.num{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:22px!important;font-weight:600;padding:4px 10px}
+.step{display:flex;gap:4px;margin-top:3px}
+.step button{width:44px;padding:0;font-size:22px}
+.step input{width:72px}
+.dur{display:flex;gap:4px;align-items:center;margin-top:3px}
+.dur input{width:58px}
+.hint{font-size:14px;color:var(--ink2);flex-basis:100%}
+.hint .up{color:var(--good);font-weight:600}
+.callout{background:var(--warnbg);color:var(--ink);border-radius:8px;padding:12px 14px;margin:0 0 12px;font-size:15px}
+.sub{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.sub .row{align-items:flex-end}
+.panel{padding:16px;margin-top:18px}
+.msg{margin-top:10px;font-size:15px}.msg.ok{color:var(--good)}.msg.bad{color:var(--bad)}
+details{margin-top:18px}summary{cursor:pointer;color:var(--acc);min-height:32px}
+details p,details li{font-size:15px;margin-top:8px}
+a{color:var(--acc)}
+nav{display:flex;gap:8px;max-width:720px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+nav button{flex:1}nav button[aria-current]{background:var(--tint);border-color:var(--acc);font-weight:600}
+[hidden]{display:none!important}
+#dash iframe{display:block;width:100%;border:0;margin-top:10px;height:calc(100dvh - 66px - env(safe-area-inset-top))}
+.saved{width:100%;text-align:left;margin-top:6px;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:480px){.set>.n{width:100%;padding:0}h1{font-size:25px}}
+</style></head>
+<body><nav><button data-tab="log" aria-current="page">Log</button><button data-tab="dash">Dashboard</button></nav>
+<div class="wrap" id="app"></div><div id="dash" hidden></div>
+<script>
+"use strict";
+const SEED={"exercises":[{"id":"elliptical","name":"Elliptical","cat":"cardio","move":"none","measure":"duration","equip":"machine"},{"id":"jumping_jack","name":"Jumping jacks","cat":"cardio","move":"none","measure":"duration","equip":"bodyweight"},{"id":"bike_ride","name":"Bike ride","cat":"cardio","move":"none","measure":"distance","equip":"bike"},{"id":"bowflex","name":"Bowflex","cat":"cardio","move":"none","measure":"duration","equip":"machine"},{"id":"yard_work","name":"Yard work","cat":"other","move":"none","measure":"duration","equip":"none"},{"id":"pt_stretches","name":"PT stretches","cat":"mobility","move":"none","measure":"check","equip":"bodyweight"},{"id":"hip_flexor_stretch","name":"Hip flexor stretch","cat":"mobility","move":"none","measure":"check","equip":"bodyweight"},{"id":"pigeon_stretch","name":"Modified pigeon stretch","cat":"mobility","move":"none","measure":"check","equip":"bodyweight"},{"id":"pull_up","name":"Pull-up (band assisted)","cat":"strength","move":"pull","measure":"reps","equip":"band"},{"id":"goblet_squat","name":"Kettlebell goblet squat","cat":"strength","move":"squat","measure":"reps","equip":"kettlebell"},{"id":"push_up_lean","name":"Push-up lean","cat":"strength","move":"push","measure":"reps","equip":"bodyweight"},{"id":"push_up_d","name":"D push-up","cat":"strength","move":"push","measure":"reps","equip":"bodyweight"},{"id":"push_up","name":"Push-up","cat":"strength","move":"push","measure":"reps","equip":"bodyweight"},{"id":"hip_thrust","name":"Hip thrust / glute bridge","cat":"strength","move":"hinge","measure":"reps","equip":"kettlebell"},{"id":"plank","name":"Plank","cat":"core","move":"core","measure":"duration","equip":"bodyweight"},{"id":"single_arm_row","name":"Single-arm dumbbell row","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"single_arm_overhead_press","name":"Single-arm overhead press","cat":"strength","move":"push","measure":"reps","equip":"dumbbell"},{"id":"bent_over_row","name":"Bent-over row","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"bent_over_fly","name":"Bent-over fly","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"incline_bench_press","name":"Incline bench press","cat":"strength","move":"push","measure":"reps","equip":"dumbbell"},{"id":"sit_up","name":"Weighted sit-up","cat":"core","move":"core","measure":"reps","equip":"dumbbell"},{"id":"crunch","name":"Crunch","cat":"core","move":"core","measure":"reps","equip":"bodyweight"},{"id":"static_lunge","name":"Static lunge","cat":"strength","move":"lunge","measure":"reps","equip":"bodyweight"},{"id":"reverse_lunge","name":"Reverse lunge","cat":"strength","move":"lunge","measure":"reps","equip":"bodyweight"},{"id":"forward_lunge","name":"Forward lunge","cat":"strength","move":"lunge","measure":"reps","equip":"bodyweight"},{"id":"band_pulldown","name":"Band pulldown","cat":"strength","move":"pull","measure":"reps","equip":"band"},{"id":"step_up","name":"Bench step-up","cat":"strength","move":"lunge","measure":"reps","equip":"dumbbell"},{"id":"farmers_carry","name":"Farmer's carry","cat":"carry","move":"carry","measure":"duration","equip":"kettlebell"},{"id":"hammer_curl","name":"Hammer curl","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"curl","name":"Curl","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"kb_half_kneeling_chop","name":"Kettlebell half-kneeling chop","cat":"core","move":"rotation","measure":"reps","equip":"kettlebell"},{"id":"kb_swing","name":"Kettlebell swing","cat":"strength","move":"hinge","measure":"reps","equip":"kettlebell"},{"id":"kb_around_the_world","name":"Kettlebell around-the-world","cat":"core","move":"rotation","measure":"reps","equip":"kettlebell"},{"id":"kb_bear_pull_through","name":"Kettlebell bear pull-through","cat":"core","move":"core","measure":"reps","equip":"kettlebell"},{"id":"dead_hang","name":"Dead hang","cat":"strength","move":"pull","measure":"duration","equip":"bodyweight"},{"id":"walk","name":"Walk","cat":"cardio","move":"none","measure":"distance","equip":"bodyweight"}],"last":{},"routine":[]};
+const COLS=["session_id","session_date","started_at","session_type","total_min","total_kcal","session_note","exercise_order","exercise_id","set_number","reps","duration_s","distance_mi","load_lb","kcal","assist_band","hr_bpm","hr_1min_bpm","status","skip_reason","skip_body_part","pain_body_part","pain_side","pain_level","note"];
+const PARTS=[["knee","Knee"],["shoulder","Shoulder"],["forearm_elbow","Forearm or elbow"],["wrist","Wrist"],["back","Back"],["neck","Neck"],["trap","Trap"],["hip","Hip"],["other","Other"]];
+const REASONS=[["resting_injury","Resting it, no pain today"],["pain_today","It hurts today"],["no_time","Ran out of time"],["no_equipment","No equipment"],["other","Other"]];
+const EX=Object.fromEntries(SEED.exercises.map(e=>[e.id,e]));
+const pad=n=>String(n).padStart(2,"0");
+const localDate=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const localStamp=(d=new Date())=>localDate(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+const nice=iso=>{const[y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{month:"short",day:"numeric"})};
+const mmss=s=>Math.floor(s/60)+":"+pad(Math.round(s%60));
+const blank=v=>v===""||v===null||v===undefined;
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem("wlog."+k));return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem("wlog."+k,JSON.stringify(v))}catch(e){}}};
+
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs||{})){
+    if(v===false||v===null||v===undefined)continue;
+    if(k.startsWith("on"))e.addEventListener(k.slice(2),v);
+    else if(k==="value")e.value=v; else if(k==="class")e.className=v;
+    else e.setAttribute(k,v===true?"":v);
+  }
+  for(const c of kids.flat(3))if(c!==null&&c!==undefined&&c!==false)e.append(c);
+  return e;
+}
+
+/* ---------- state ---------- */
+{const s=store.get("seed",null);if(s)SEED.last=s.last||{}}
+let last=structuredClone(SEED.last), saved=[];
+let routine=store.get("routine",null)||(store.get("seed",null)||{}).routine||[];
+let draft=store.get("draft",null), msg=null, tick=null, watch=null, rest=null;
+let theme=store.get("theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+document.documentElement.dataset.theme=theme;
+
+const exInfo=it=>EX[it.ex]||{id:it.ex,name:it.name||it.ex,cat:"strength",move:"",measure:"reps",equip:""};
+function newSet(ex,i){
+  const l=last[ex],p=l&&(l.sets[i]||l.sets[l.sets.length-1]);
+  return{reps:"",min:"",sec:"",dist:"",load:p&&!blank(p.load)?String(p.load):"",kcal:"",band:p&&p.band||"",hr:"",hr1:"",done:false};
+}
+function newItem(ex,name){
+  const n=last[ex]?last[ex].sets.length:1;
+  return{ex,name:name||"",sets:Array.from({length:n},(_,i)=>newSet(ex,i)),skip:null,pain:null,note:"",open:false};
+}
+function newDraft(kind){
+  const ids=kind==="elliptical"?["elliptical"]:kind==="blank"?[]:routine;
+  const d={id:null,date:localDate(),started:null,min:"",minTyped:false,kcal:"",note:"",kind,items:ids.map(x=>newItem(x))};
+  if(d.items.length===1)d.items[0].open=true;
+  return d;
+}
+const persist=()=>store.set("draft",draft);
+const secs=s=>blank(s.min)&&blank(s.sec)?null:(Number(s.min)||0)*60+(Number(s.sec)||0);
+function setLogged(m,s){
+  if(m==="check")return s.done;
+  if(m==="reps")return!blank(s.reps);
+  if(m==="distance")return!blank(s.dist)||secs(s)!==null;
+  return secs(s)!==null;
+}
+const itemSets=it=>it.sets.filter(s=>setLogged(exInfo(it).measure,s));
+const touched=it=>!!it.skip||itemSets(it).length>0;
+const partial=it=>!touched(it)&&(!!it.pain||!!it.note||it.sets.some(s=>!blank(s.hr)||!blank(s.hr1)||!blank(s.kcal)));
+const hasEntries=()=>draft.items.some(it=>touched(it)||partial(it))||!blank(draft.kcal)||!!draft.note;
+function start(){if(!draft.started&&!draft.wasSaved&&draft.date===localDate())draft.started=localStamp()}
+const elapsed=()=>draft.started?(Date.now()-new Date(draft.started).getTime())/1000:0;
+
+/* ---------- csv ---------- */
+const q=v=>{v=blank(v)?"":String(v);return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function sessionType(){
+  const cats=draft.items.filter(touched).map(it=>exInfo(it).cat);
+  return cats.some(c=>["strength","core","carry"].includes(c))?"strength":cats.includes("cardio")?"cardio":"other";
+}
+function toRows(){
+  const base={session_id:draft.id,session_date:draft.date,started_at:draft.started||"",session_type:sessionType(),total_min:draft.min,total_kcal:draft.kcal,session_note:draft.note.trim()};
+  const rows=[];let order=0;
+  for(const it of draft.items){
+    if(!touched(it))continue;
+    order++;
+    const inf=exInfo(it),custom=it.ex.startsWith("custom_");
+    const note=[custom?inf.name:"",it.note.trim()].filter(Boolean).join("; ");
+    const p=it.pain||{};
+    const common={...base,exercise_order:order,exercise_id:it.ex,note,pain_body_part:p.part||"",pain_side:p.side||"",pain_level:p.level||""};
+    if(it.skip)rows.push({...common,set_number:1,status:"skipped",skip_reason:it.skip.reason,skip_body_part:["resting_injury","pain_today"].includes(it.skip.reason)?it.skip.part||"":""});
+    else itemSets(it).forEach((s,i)=>rows.push({...common,set_number:i+1,reps:inf.measure==="reps"?s.reps:"",duration_s:secs(s),distance_mi:s.dist,load_lb:s.load,kcal:s.kcal,assist_band:s.band,hr_bpm:s.hr,hr_1min_bpm:s.hr1,status:"done"}));
+  }
+  return rows;
+}
+const toCsv=rows=>[COLS.join(","),...rows.map(r=>COLS.map(c=>q(r[c])).join(","))].join("\n")+"\n";
+function parseCsv(t){
+  const out=[];let row=[],f="",inq=false;t=t.replace(/^\uFEFF/,"");
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(inq){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else inq=false}else f+=c}
+    else if(c==='"')inq=true;else if(c===","){row.push(f);f=""}
+    else if(c==="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!=="\r")f+=c}
+  if(f||row.length){row.push(f);out.push(row)}
+  const head=out.shift()||[];
+  return out.filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(head.map((k,i)=>[k,r[i]||""])));
+}
+function fromRows(rows){
+  const a=rows[0],d={id:a.session_id,date:a.session_date,started:a.started_at||null,min:a.total_min,minTyped:true,kcal:a.total_kcal,note:a.session_note,kind:"saved",items:[],wasSaved:true};
+  const by=new Map();
+  for(const r of rows){if(!by.has(r.exercise_order))by.set(r.exercise_order,[]);by.get(r.exercise_order).push(r)}
+  for(const rs of by.values()){
+    const r=rs[0],custom=r.exercise_id.startsWith("custom_"),bits=r.note.split("; ");
+    const it={ex:r.exercise_id,name:custom?bits.shift():"",note:custom?bits.join("; "):r.note,skip:null,pain:null,open:false,sets:[]};
+    if(r.pain_body_part||r.pain_level)it.pain={part:r.pain_body_part,side:r.pain_side,level:r.pain_level};
+    if(r.status==="skipped"){it.skip={reason:r.skip_reason,part:r.skip_body_part};it.sets=[newSet(it.ex,0)]}
+    else it.sets=rs.map(x=>{const s=x.duration_s===""?null:Number(x.duration_s);return{reps:x.reps,min:s===null?"":String(Math.floor(s/60)),sec:s===null?"":pad(s%60),dist:x.distance_mi,load:x.load_lb,kcal:x.kcal,band:x.assist_band,hr:x.hr_bpm,hr1:x.hr_1min_bpm,done:true}});
+    d.items.push(it);
+  }
+  return d;
+}
+function buildLast(){
+  last=structuredClone(SEED.last);
+  const n=v=>v===""?null:Number(v);
+  for(const s of[...saved].sort((a,b)=>a.id<b.id?-1:1)){
+    if(draft&&s.id===draft.id)continue;
+    const by={};for(const r of s.rows)(by[r.exercise_id]=by[r.exercise_id]||[]).push(r);
+    for(const[ex,rs]of Object.entries(by)){
+      if(!EX[ex]&&ex.startsWith("custom_"))EX[ex]={id:ex,name:rs[0].note.split("; ")[0]||ex,cat:"strength",move:"",measure:"reps",equip:""};
+      const done=rs.filter(r=>r.status==="done"),prev=last[ex];
+      if(prev&&s.date<prev.date)continue;
+      if(!done.length){if(prev)prev.skips=(prev.skips||0)+1;continue}
+      last[ex]={date:s.date,skips:0,sets:done.map(r=>({reps:n(r.reps),dur:n(r.duration_s),dist:n(r.distance_mi),load:n(r.load_lb),kcal:n(r.kcal),band:r.assist_band||null,hr:n(r.hr_bpm)}))};
+    }
+  }
+}
+
+/* ---------- private repository ---------- */
+let cfg=store.get("gh",null),files=store.get("files",{}),queue=store.get("queue",{}),busy=false,syncErr="",again=false;
+const mustSet=(k,v)=>localStorage.setItem("wlog."+k,JSON.stringify(v));
+const b64=t=>{const b=new TextEncoder().encode(t);let s="";for(const x of b)s+=String.fromCharCode(x);return btoa(s)};
+const waiting=()=>Object.keys(queue).length;
+async function gh(path,o={}){
+  const c=o.cfg||cfg;
+  const r=await fetch("https://api.github.com/repos/"+encodeURIComponent(c.owner)+"/"+encodeURIComponent(c.repo)+path,{method:o.method||"GET",cache:"no-store",referrerPolicy:"no-referrer",
+    headers:{Authorization:"Bearer "+c.token,Accept:o.raw?"application/vnd.github.raw+json":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},body:o.body?JSON.stringify(o.body):undefined});
+  if(r.status===401)throw Object.assign(new Error("GitHub did not accept your key. It may have expired. Make a new one and set up this phone again"),{status:401});
+  if(r.status===403||r.status===429)throw Object.assign(new Error("GitHub refused. Check that the key allows Contents: Read and write, or wait a few minutes"),{status:r.status});
+  if(!r.ok)throw Object.assign(new Error("GitHub answered "+r.status),{status:r.status});
+  return o.raw?r.text():r.json();
+}
+const fileOr=async(path,fb)=>{try{return await gh("/contents/"+path,{raw:true})}catch(e){if(e.status===404)return fb;throw e}};
+function rebuildSaved(){
+  const all={};for(const[n,f]of Object.entries(files))all[n]=f.text;
+  for(const[id,q]of Object.entries(queue))all[id+".csv"]=q.csv;
+  saved=Object.values(all).map(parseCsv).filter(r=>r.length&&r[0].session_id&&r[0].exercise_id).map(rows=>({id:rows[0].session_id,date:rows[0].session_date,rows})).sort((a,b)=>a.id<b.id?1:-1);
+  buildLast();
+}
+function nextId(date){
+  const used=new Set([...store.get("ids",[]),...Object.keys(queue),...Object.keys(files).map(n=>n.replace(/\.csv$/,""))]);
+  let n=1;while(used.has(date+"-f"+n))n++;
+  const id=date+"-f"+n;store.set("ids",[...used,id].slice(-400));return id;
+}
+async function pushOne(id){
+  for(let tryNo=0;tryNo<4;tryNo++){
+    const name=id+".csv",csv=queue[id].csv,known=files[name];
+    try{
+      const r=await gh("/contents/raw/workouts/"+name,{method:"PUT",body:{message:"Workout "+id,content:b64(csv),...(known?{sha:known.sha}:{})}});
+      files[name]={sha:r.content.sha,text:csv};mustSet("files",files);
+      if(queue[id].csv===csv){delete queue[id];mustSet("queue",queue);return}
+    }catch(e){
+      if(e.status!==409&&e.status!==422)throw e;
+      const meta=await gh("/contents/raw/workouts/"+name).catch(x=>{if(x.status===404)return null;throw x});
+      if(!meta){delete files[name];continue}
+      const text=await gh("/contents/raw/workouts/"+name,{raw:true}),mine=parseCsv(csv)[0],theirs=parseCsv(text)[0]||{};
+      if(known||text===csv||(mine.started_at&&mine.started_at===theirs.started_at))files[name]={sha:meta.sha,text};
+      else{ /* another device used this name for a different session: keep both */
+        files[name]={sha:meta.sha,text};
+        const nid=nextId(mine.session_date),rows=parseCsv(csv).map(r=>({...r,session_id:nid}));
+        queue[nid]={csv:toCsv(rows)};delete queue[id];mustSet("queue",queue);
+        if(draft.id===id){draft.id=nid;persist()}
+        id=nid;
+      }
+    }
+  }
+  throw new Error("GitHub kept changing under us. Try again in a minute");
+}
+async function sync(){
+  if(!cfg)return;
+  if(busy){again=true;return}
+  busy=true;syncErr="";status();
+  try{
+    for(const id of Object.keys(queue))await pushOne(id);
+    let list;try{list=await gh("/contents/raw/workouts")}catch(e){if(e.status!==404)throw e;list=[]}
+    const next={};
+    for(const f of list){
+      if(f.type!=="file"||!/^\d{4}-\d\d-\d\d-.*\.csv$/.test(f.name))continue;
+      next[f.name]=files[f.name]&&files[f.name].sha===f.sha?files[f.name]:{sha:f.sha,text:await gh("/contents/raw/workouts/"+f.name,{raw:true})};
+    }
+    files=next;mustSet("files",files);
+    const s=await fileOr("app/seed.json",null);
+    if(s){const j=JSON.parse(s);SEED.last=j.last||{};store.set("seed",j);if(!store.get("routine",null)&&j.routine){routine=j.routine}}
+    rebuildSaved();
+  }catch(e){syncErr=e.status?e.message:navigator.onLine===false||e instanceof TypeError?"No connection right now":e.message}
+  busy=false;status();
+  if(again){again=false;return sync()}
+}
+function status(){
+  const s=document.getElementById("sync");if(!s)return;
+  s.textContent=!cfg?"Not set up yet. Entries stay on this device.":busy?"Syncing...":syncErr?syncErr+"."+(waiting()?" "+waiting()+" workout(s) waiting on this device.":""):waiting()?waiting()+" workout(s) waiting to send.":"Up to date with your private repository.";
+}
+const typing=()=>["INPUT","TEXTAREA","SELECT"].includes((document.activeElement||{}).tagName);
+function freshen(){if(!hasEntries()&&!draft.wasSaved){const open=draft.items.filter(i=>i.open).map(i=>i.ex);draft=newDraft(draft.kind);draft.items.forEach(i=>{if(open.includes(i.ex))i.open=true})}}
+async function refresh(){await sync();if(!typing()&&!watch&&!rest){freshen();render()}}
+
+async function save(){
+  const bad=problems();
+  if(bad.length){msg={bad:true,text:"Not saved. "+bad.join(". ")+"."};return render("msg")}
+  if(draft.id&&!draft.id.startsWith(draft.date)){msg={bad:true,text:"Not saved. This session was already saved under "+draft.id.slice(0,10)+". Set the date back, or start a new session for the other day."};return render("msg")}
+  try{
+    if(!draft.id)draft.id=nextId(draft.date);
+    queue[draft.id]={csv:toCsv(toRows())};mustSet("queue",queue);
+    draft.wasSaved=true;draft.dirty=false;persist();rebuildSaved();
+  }catch(e){msg={bad:true,text:"Not saved: "+e.message+". Your entries are still on this page."};return render("msg")}
+  msg={text:"Saved on this device."+(cfg?" Sending...":" Set up the private repository to send it.")};render("msg");
+  if(!cfg)return;
+  const id=draft.id;await sync();
+  const sent=!queue[draft.id]&&!syncErr;
+  msg=sent?{text:"Saved to your private repository. You can still change it and save again."}:{bad:!queue[id]?false:syncErr!=="No connection right now",text:"Saved on this device, not sent yet. "+(syncErr||"")+". It will try again when you open the app."};
+  if(!typing())render("msg");
+}
+function setupPanel(){
+  const f=(label,o)=>{const i=h("input",{type:"text",autocapitalize:"none",autocomplete:"off",spellcheck:"false",style:"width:100%",...o});return[h("label",{style:"margin-top:10px"},label,i),i]};
+  const[a,ai]=f("GitHub user name",{}),[b,bi]=f("Private repository name",{value:"health-data"}),[c,ci]=f("Key (starts with github_pat_)",{type:"password"});
+  const m=h("p",{class:"msg",role:"status"});
+  const go=h("button",{class:"primary",style:"margin-top:14px",onclick:async()=>{
+    const t={owner:ai.value.trim(),repo:bi.value.trim(),token:ci.value.trim()};
+    if(!t.owner||!t.repo||!t.token){m.className="msg bad";m.textContent="Fill in all three boxes.";return}
+    go.disabled=true;m.className="msg";m.textContent="Checking...";
+    try{
+      const r=await gh("",{cfg:t});
+      if(r.private!==true)throw new Error("That repository is public. Make it private first. Nothing was sent");
+      cfg=t;mustSet("gh",cfg);await sync();msg=null;freshen();render();
+    }catch(e){m.className="msg bad";m.textContent=(e.status===404?"GitHub can't find that repository with this key. Check the spelling, and that the key was given access to it":e.status?e.message:e instanceof TypeError?"No connection":e.message)+".";go.disabled=false}
+  }},"Set up this device");
+  return h("section",{class:"card panel"},h("h2",{},"Set up this device"),h("p",{class:"muted",style:"margin-top:6px"},"You do this once. The key is kept on this device and sent only to GitHub."),a,b,c,go,m);
+}
+function devicePanel(){
+  return h("details",{},h("summary",{},"This device"),h("p",{class:"muted"},"Connected to "+cfg.owner+"/"+cfg.repo+"."),
+    h("div",{class:"row",style:"margin-top:8px"},h("button",{onclick:refresh},"Sync now"),
+    h("button",{disabled:waiting()>0,onclick:async()=>{cfg=null;files={};saved=[];SEED.last={};draft=newDraft("blank");for(const k of Object.keys(localStorage))if(k.startsWith("wlog."))localStorage.removeItem(k);routine=[];await idbClear().catch(()=>{});msg=null;render()}},"Remove key and data from this device")),
+    waiting()>0&&h("p",{class:"muted"},"Send the waiting workouts before removing."));
+}
+
+/* ---------- dashboard ---------- */
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open("wlog",1);o.onupgradeneeded=()=>o.result.createObjectStore("h");o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction("h",mode),r=fn(t.objectStore("h"));t.oncomplete=()=>{o.result.close();ok(r&&r.result)};t.onerror=()=>no(t.error)}});
+const idbClear=()=>idb("readwrite",s=>s.clear());
+let dashPage="index.html",dashSeq=0;
+function shim(){
+  const seed=JSON.stringify({theme,range:store.get("range","24")}).replace(/</g,"\\u003c");
+  return"<script>(()=>{const m="+seed+";const S={getItem:k=>k in m?m[k]:null,setItem(k,v){m[k]=String(v);parent.postMessage({set:k,value:String(v)},'*')},removeItem(k){delete m[k]}};Object.defineProperty(window,'localStorage',{value:S});addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href');if(/^https:/.test(u)){a.target='_blank';a.rel='noopener noreferrer'}else if(!u.startsWith('#')){e.preventDefault();parent.postMessage({go:u},'*')}},true)})()<\/script>";
+}
+function showHtml(html){
+  const fr=h("iframe",{sandbox:"allow-scripts allow-popups allow-popups-to-escape-sandbox",title:"Health dashboard",id:"frame"});
+  const at=html.search(/<head[^>]*>/i),cut=at<0?0:at+html.slice(at).indexOf(">")+1;
+  fr.srcdoc=html.slice(0,cut)+shim()+html.slice(cut);
+  document.getElementById("dash").replaceChildren(fr);
+}
+async function openDash(page){
+  dashPage=page;const seq=++dashSeq,box=document.getElementById("dash"),say=t=>box.replaceChildren(h("p",{class:"wrap"},t));
+  if(!cfg)return say("Set up this device on the Log tab first.");
+  const old=await idb("readonly",s=>s.get("dash/"+page)).catch(()=>null);
+  if(seq!==dashSeq)return;
+  if(old)showHtml(old);else say("Loading...");
+  try{
+    const t=await fileOr("dashboard/"+page,null);if(seq!==dashSeq)return;
+    if(t===null){if(!old)say("No dashboard in your private repository yet.");return}
+    if(t!==old){await idb("readwrite",s=>s.put(t,"dash/"+page)).catch(()=>{});if(seq===dashSeq)showHtml(t)}
+  }catch(e){if(!old&&seq===dashSeq)say(e.status?e.message+".":"No connection, and this page has not been opened on this device before.")}
+}
+addEventListener("message",e=>{
+  const fr=document.getElementById("frame");if(!fr||e.source!==fr.contentWindow||!e.data)return;
+  if(typeof e.data.go==="string"){const p=e.data.go.split(/[?#]/)[0].split("/").pop();if(p==="workout_log.html")tab("log");else if(/^[a-z0-9_-]+\.html$/i.test(p))openDash(p)}
+  if(e.data.set==="theme"&&["light","dark"].includes(e.data.value)){theme=e.data.value;document.documentElement.dataset.theme=theme;store.set("theme",theme)}
+  if(e.data.set==="range")store.set("range",e.data.value==="all"?"all":"24");
+});
+function tab(t){
+  for(const b of document.querySelectorAll("nav button")){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+  document.getElementById("app").hidden=t!=="log";document.getElementById("dash").hidden=t==="log";
+  if(t==="log"){render();scrollTo(0,0)}else openDash(dashPage);
+}
+/* ---------- save ---------- */
+function problems(){
+  const out=[],chk=(v,lo,hi,what)=>{if(!blank(v)&&!(Number(v)>=lo&&Number(v)<=hi))out.push(what+" should be between "+lo+" and "+hi)};
+  if(!/^\d{4}-\d\d-\d\d$/.test(draft.date))out.push("Pick a date");
+  else if(draft.date>localDate())out.push("The date is in the future");
+  chk(draft.min,1,600,"Total minutes");chk(draft.kcal,1,5000,"Calories");
+  for(const it of draft.items){const n=exInfo(it).name;
+    if(partial(it))out.push(n+" has a heart rate, pain or note but no result. Add the result, or skip it");
+    if(it.skip&&!it.skip.reason)out.push(n+": pick why you skipped it");
+    if(it.skip&&["resting_injury","pain_today"].includes(it.skip.reason)&&!it.skip.part)out.push(n+": pick the body part");
+    if(it.pain&&!it.pain.part)out.push(n+": pick where it hurt");
+    if(it.skip)continue;
+    for(const s of itemSets(it)){chk(s.reps,1,500,n+" reps");chk(s.load,0,1000,n+" weight");chk(s.sec,0,59,n+" seconds");chk(s.min,0,600,n+" minutes");chk(s.dist,0,200,n+" miles");chk(s.kcal,0,3000,n+" calories");chk(s.hr,40,220,n+" heart rate");chk(s.hr1,40,220,n+" heart rate after 1 minute")}
+  }
+  if(!draft.items.some(touched))out.push("Nothing is logged yet");
+  return[...new Set(out)];
+}
+/* ---------- views ---------- */
+const describe=(m,s)=>{
+  const w=blank(s.load)||!Number(s.load)?"":" at "+s.load+" lb",b=s.band?", "+s.band+" band":"";
+  if(m==="check")return"done";
+  if(m==="reps")return(blank(s.reps)?"no count":s.reps)+w+b;
+  const d=blank(s.dur)?"":mmss(s.dur);
+  if(m==="distance")return[blank(s.dist)?"":s.dist+" mi",d].filter(Boolean).join(" in ")||"done";
+  return(d||"done")+w+(blank(s.kcal)?"":", "+s.kcal+" cal");
+};
+function lastLine(it){
+  const l=last[it.ex],m=exInfo(it).measure;
+  if(!l)return"No earlier record";
+  const t=m==="reps"&&l.sets.length>1?l.sets.map(s=>s.reps).join(", ")+(l.sets[0].load?" at "+l.sets[0].load+" lb":""):l.sets.map(s=>describe(m,s)).join(" / ");
+  return nice(l.date)+": "+t;
+}
+function stateText(it){
+  if(it.skip)return["Skipped","skip"];
+  const s=itemSets(it),m=exInfo(it).measure;
+  if(!s.length)return partial(it)?["Needs a result","skip"]:["Not logged",""];
+  if(m==="reps")return[s.map(x=>x.reps).join(", ")+" reps","done"];
+  if(m==="check")return["Done","done"];
+  return[s.map(x=>describe(m,{...x,dur:secs(x),load:"",kcal:""})).join(", "),"done"];
+}
+function changed(it){draft.dirty=true;start();persist();
+  if(it&&it._state){const[t,c]=stateText(it);it._state.textContent=t;it._state.className="state "+c}
+  if(leftover)leftover.textContent=leftText()}
+let leftover=null;
+const leftText=()=>{const l=draft.items.filter(it=>!touched(it)).map(it=>exInfo(it).name);return l.length?"Not logged, so left out of the file: "+l.join(", ")+".":"Every exercise is logged."};
+
+function numField(label,obj,key,it,o={}){
+  const i=h("input",{type:"text",inputmode:o.dec?"decimal":"numeric",autocomplete:"off",class:"num "+(o.cls||""),placeholder:o.ph||"",value:obj[key],"aria-label":o.aria||label,
+    oninput:e=>{const v=e.target.value.replace(o.dec?/[^\d.]/g:/\D/g,"");if(v!==e.target.value)e.target.value=v;obj[key]=v;changed(it);o.after&&o.after()}});
+  return o.bare?i:h("label",{},label,i);
+}
+function setRow(it,s,i){
+  const inf=exInfo(it),m=inf.measure,l=last[it.ex],p=l&&(l.sets[i]||null),nm=inf.name+" set "+(i+1)+" ";
+  const hint=h("div",{class:"hint"});
+  const upd=()=>{
+    hint.replaceChildren();
+    const cur=m==="reps"?(blank(s.reps)?null:Number(s.reps)):secs(s),was=p?(m==="reps"?p.reps:p.dur):null;
+    const same=m!=="reps"||!p||Number(s.load||0)===Number(p.load||0)&&(s.band||"")===(p.band||"");
+    if(cur!==null&&was!==null&&["reps","duration"].includes(m)){
+      const d=cur-was,t=m==="reps"?Math.abs(d):mmss(Math.abs(d));
+      hint.append(!same?"Different weight or band than last time, so not compared. ":d>0?h("span",{class:"up"},"+"+t+" on last time. "):d===0?"Same as last time. ":t+" under last time. ");
+    }
+    if(!blank(s.hr)&&!blank(s.hr1)&&Number(s.hr)>=40&&Number(s.hr1)>=40){const d=s.hr-s.hr1;hint.append(d>=0?"Heart rate dropped "+d+" in a minute.":"Heart rate rose "+(-d)+". The watch may lag, so the first reading was probably early.")}
+  };
+  const redo=()=>{changed(it);render()};
+  let main=[];
+  if(m==="check")main=[h("button",{class:s.done?"on":"","aria-pressed":String(s.done),onclick:()=>{s.done=!s.done;redo()}},s.done?"Done":"Mark done")];
+  else if(m==="reps"){
+    const inp=numField("Reps",s,"reps",it,{bare:true,cls:"big",ph:p&&!blank(p.reps)?String(p.reps):"",aria:nm+"reps",after:upd});
+    const bump=d=>()=>{const b=blank(s.reps)?(p&&p.reps||0):Number(s.reps);s.reps=String(Math.max(1,b+d));inp.value=s.reps;changed(it);upd()};
+    main=[h("div",{},h("label",{},"Reps"),h("div",{class:"step"},h("button",{"aria-label":nm+"one fewer rep",onclick:bump(-1)},"\u2212"),inp,h("button",{"aria-label":nm+"one more rep",onclick:bump(1)},"+")))];
+  }else{
+    const pd=p&&!blank(p.dur)?p.dur:null;
+    if(m==="distance")main.push(numField("Miles",s,"dist",it,{dec:true,ph:p&&p.dist?String(p.dist):"",aria:nm+"miles"}));
+    const running=watch&&watch.s===s;
+    main.push(h("div",{},h("label",{},"Minutes : seconds"),h("div",{class:"dur"},
+      numField("",s,"min",it,{bare:true,cls:"big",ph:pd===null?"":String(Math.floor(pd/60)),aria:nm+"minutes",after:upd}),":",
+      numField("",s,"sec",it,{bare:true,cls:"big",ph:pd===null?"":pad(pd%60),aria:nm+"seconds",after:upd}))),
+      h("button",{class:running?"on":"",onclick:()=>{
+        if(running){const t=Math.round((Date.now()-watch.t)/1000);s.min=String(Math.floor(t/60));s.sec=pad(t%60);watch=null;redo()}
+        else{watch={s,t:Date.now()};start();persist();render()}}},running?h("span",{id:"watch"},"Stop 0:00"):"Stopwatch"));
+  }
+  const extra=[];
+  if(!["check","distance"].includes(m)&&(inf.equip!=="bodyweight"&&inf.equip!=="band"&&inf.cat!=="cardio"||!blank(s.load)))extra.push(numField("Weight (lb)",s,"load",it,{dec:true,aria:nm+"weight in pounds",after:upd}));
+  if(it.ex==="pull_up")extra.push(h("label",{},"Band",h("select",{"aria-label":nm+"band",onchange:e=>{s.band=e.target.value;changed(it);upd()}},[["","None"],["gray","Gray"],["green","Green"],["purple","Purple"]].map(([v,t])=>h("option",{value:v,selected:s.band===v},t)))));
+  if(inf.cat==="cardio")extra.push(numField("Calories",s,"kcal",it,{ph:p&&p.kcal?String(p.kcal):"",aria:nm+"calories"}));
+  if(m!=="check"){
+    extra.push(numField("HR now",s,"hr",it,{aria:nm+"heart rate right after",after:upd}));
+    const r=rest&&rest.s===s;
+    extra.push(numField("HR 1 min later",s,"hr1",it,{aria:nm+"heart rate one minute later",after:upd}),
+      h("button",{class:r?"on":"",onclick:()=>{rest=r?null:{s,t:Date.now()};render()}},r?h("span",{id:"rest"},"60s"):"60s timer"));
+  }
+  upd();
+  const canSame=p&&m!=="check"&&!setLogged(m,s)&&(m==="reps"?!blank(p.reps):!blank(p.dur)||!blank(p.dist));
+  return h("div",{class:"set"},it.sets.length>1&&h("span",{class:"n"},"Set "+(i+1)),main,
+    canSame&&h("button",{onclick:()=>{if(m==="reps")s.reps=String(p.reps);else{if(!blank(p.dur)){s.min=String(Math.floor(p.dur/60));s.sec=pad(p.dur%60)}if(!blank(p.dist))s.dist=String(p.dist)}redo()}},"I matched it"),
+    h("div",{style:"flex-basis:100%;height:0"}),extra,hint);
+}
+const pick=(label,val,opts,fn)=>h("label",{},label,h("select",{onchange:e=>fn(e.target.value)},h("option",{value:""},"Choose"),opts.map(([v,t])=>h("option",{value:v,selected:val===v},t))));
+function card(it,idx){
+  const inf=exInfo(it),[t,c]=stateText(it),l=last[it.ex];
+  const st=h("span",{class:"state "+c},t);
+  Object.defineProperty(it,"_state",{value:st,enumerable:false,configurable:true,writable:true});
+  const kneeMove=["lunge","squat"].includes(inf.move),rested=l&&l.skips>0;
+  const el=h("section",{class:"card"},
+    h("button",{class:"head","aria-expanded":String(it.open),onclick:()=>{it.open=!it.open;persist();render()}},
+      h("span",{},h("h3",{},inf.name),h("p",{class:"muted"},lastLine(it)+(rested?". Skipped "+l.skips+(l.skips===1?" time":" times")+" since":""))),st));
+  if(!it.open)return el;
+  const b=h("div",{class:"body"});
+  if(rested&&!it.skip)b.append(h("p",{class:"callout"},kneeMove
+    ?"You have rested this one. If your knee feels fine today, try one set of 5 with no added weight and stop if it hurts. If a doctor or PT gave you a plan, follow that instead."
+    :"You have skipped this one lately. If it feels fine today, start with about half your last reps."));
+  if(it.skip){
+    b.append(h("div",{class:"row",style:"align-items:flex-end"},
+      pick("Why did you skip it today?",it.skip.reason,REASONS,v=>{it.skip.reason=v;changed(it);render()}),
+      ["resting_injury","pain_today"].includes(it.skip.reason)&&pick("Body part",it.skip.part,PARTS,v=>{it.skip.part=v;changed(it)}),
+      h("button",{onclick:()=>{it.skip=null;changed(it);render()}},"Undo skip")));
+  }else{
+    it.sets.forEach((s,i)=>b.append(setRow(it,s,i)));
+  }
+  b.append(h("div",{class:"row"},
+    !it.skip&&inf.measure!=="check"&&h("button",{onclick:()=>{it.sets.push(newSet(it.ex,it.sets.length));changed(it);render()}},"Add set"),
+    !it.skip&&it.sets.length>1&&h("button",{onclick:()=>{it.sets.pop();changed(it);render()}},"Remove last set"),
+    !it.skip&&!itemSets(it).length&&h("button",{onclick:()=>{it.skip={reason:"",part:""};changed(it);render()}},"Skip"),
+    !it.pain&&h("button",{onclick:()=>{it.pain={part:"",side:"",level:""};changed(it);render()}},"It hurt")));
+  if(it.pain)b.append(h("div",{class:"sub"},h("div",{class:"row"},
+    pick("Where",it.pain.part,PARTS,v=>{it.pain.part=v;changed(it)}),
+    pick("Side",it.pain.side,[["left","Left"],["right","Right"],["both","Both"]],v=>{it.pain.side=v;changed(it)}),
+    pick("How bad (10 is worst)",it.pain.level,Array.from({length:10},(_,i)=>[String(i+1),String(i+1)]),v=>{it.pain.level=v;changed(it)}),
+    h("button",{onclick:()=>{it.pain=null;changed(it);render()}},"Remove"))));
+  b.append(h("div",{class:"sub"},h("label",{},"Note for today",h("input",{type:"text",style:"width:100%",value:it.note,oninput:e=>{it.note=e.target.value;changed(it)}}))),
+    h("div",{class:"row"},
+      idx>0&&h("button",{class:"link",onclick:()=>{draft.items.splice(idx-1,0,draft.items.splice(idx,1)[0]);persist();render()}},"Move up"),
+      !touched(it)&&h("button",{class:"link",onclick:()=>{draft.items.splice(idx,1);persist();render()}},"Remove for today"),
+      !touched(it)&&routine.includes(it.ex)&&h("button",{class:"link",onclick:()=>{routine=routine.filter(x=>x!==it.ex);store.set("routine",routine);draft.items.splice(idx,1);persist();render()}},"Drop from my routine")));
+  el.append(b);return el;
+}
+function addPanel(){
+  const have=new Set(draft.items.map(i=>i.ex));
+  const name=h("input",{type:"text",placeholder:"Name",style:"width:180px"}),keep=h("input",{type:"checkbox",style:"min-height:0;width:20px;height:20px;display:inline-block;margin:0 8px 0 0;vertical-align:middle"});
+  const add=(id,nm)=>{const it=newItem(id,nm);it.open=true;draft.items.push(it);if(keep.checked&&!routine.includes(id)){routine=[...routine,id];store.set("routine",routine)}changed();render()};
+  const sel=h("select",{},h("option",{value:""},"Choose an exercise"),Object.values(EX).filter(e=>!have.has(e.id)).sort((a,b)=>a.name.localeCompare(b.name)).map(e=>h("option",{value:e.id},e.name)));
+  return h("details",{},h("summary",{},"Add an exercise"),h("div",{class:"card panel",style:"margin-top:8px"},
+    h("label",{style:"margin-bottom:12px;font-size:15px"},keep,"Keep it in my routine"),
+    h("div",{class:"row"},sel,h("button",{onclick:()=>sel.value&&add(sel.value)},"Add")),
+    h("div",{class:"row",style:"margin-top:10px"},h("label",{},"Not in the list",name),h("button",{style:"align-self:flex-end",onclick:()=>{
+      const n=name.value.trim();if(!n)return;const id="custom_"+n.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+      if(have.has(id))return;EX[id]={id,name:n,cat:"strength",move:"",measure:"reps",equip:""};add(id,n)}},"Add new"))));
+}
+function asText(){
+  const[y,m,d]=draft.date.split("-"),out=[Number(m)+"/"+Number(d)+"/"+y.slice(2)+(draft.kcal?" "+draft.kcal+"cal":"")+(draft.min?" "+draft.min+"min":"")];
+  for(const it of draft.items.filter(touched)){
+    const inf=exInfo(it),ss=itemSets(it);
+    out.push("-"+inf.name+(it.skip?", skipped ("+(REASONS.find(r=>r[0]===it.skip.reason)||["",""])[1]+")":", "+ss.map(s=>describe(inf.measure,{...s,dur:secs(s)})+(s.hr?" HR@"+s.hr:"")).join(", "))+(it.note?" ("+it.note+")":""));
+  }
+  if(draft.note)out.push(draft.note);
+  return out.join("\n");
+}
+const autoMin=()=>{if(!draft.minTyped&&!draft.wasSaved&&draft.started&&draft.date===localDate()){const m=Math.round(elapsed()/60);draft.min=m>=1&&m<=180?String(m):""}};
+function finishPanel(){
+  autoMin();
+  const rate=h("p",{class:"muted",style:"margin-top:8px"});
+  const upd=()=>{rate.textContent=Number(draft.min)>0&&Number(draft.kcal)>0?(draft.kcal/draft.min).toFixed(2)+" calories a minute":""};upd();
+  leftover=h("p",{class:"muted",style:"margin:12px 0"},leftText());
+  return h("section",{class:"card panel"},h("h2",{},"Finish"),
+    h("div",{class:"row",style:"margin-top:12px"},
+      numField("Total minutes",draft,"min",null,{dec:true,cls:"mins",after:()=>{draft.minTyped=true;persist();upd()}}),
+      numField("Total calories (from watch)",draft,"kcal",null,{after:upd})),rate,
+    h("label",{style:"margin-top:10px"},"How did it go?",h("textarea",{oninput:e=>{draft.note=e.target.value;changed()}},draft.note)),
+    leftover,
+    h("div",{class:"row"},h("button",{class:"primary",onclick:save},draft.wasSaved?"Save changes":"Save workout"),
+      h("button",{onclick:async()=>{try{await navigator.clipboard.writeText(asText());msg={text:"Copied. Paste it into your notes."}}catch(e){msg={bad:true,text:"The browser blocked copying."}}render("msg")}},"Copy as text")),
+    msg&&h("p",{id:"msg",role:"status",class:"msg "+(msg.bad?"bad":"ok")},msg.text));
+}
+function render(focus){
+  const y=scrollY,app=document.getElementById("app"),openDetails=[...app.querySelectorAll("details")].map(d=>d.open);
+  const idle=!hasEntries()||(draft.wasSaved&&!draft.dirty);
+  const kinds=[["core","Core workout"],["elliptical","Elliptical"],["blank","Something else"]];
+  app.replaceChildren(...[
+    h("header",{class:"row between"},h("div",{},h("h1",{},draft.kind==="saved"?"Saved session":(kinds.find(k=>k[0]===draft.kind)||kinds[0])[1]),
+      h("p",{class:"muted",id:"sync",role:"status"})),
+      h("button",{onclick:()=>{theme=theme==="dark"?"light":"dark";document.documentElement.dataset.theme=theme;store.set("theme",theme);render()}},theme==="dark"?"Light mode":"Dark mode")),
+    !cfg&&setupPanel(),
+    h("div",{class:"bar row between"},h("div",{class:"row"},
+      h("input",{type:"date","aria-label":"Workout date",value:draft.date,max:localDate(),onchange:e=>{draft.date=e.target.value;if(draft.date!==localDate())draft.started=null;draft.dirty=true;persist();render()}}),
+      draft.started&&draft.date===localDate()&&!draft.wasSaved?h("span",{class:"clock",id:"clock","aria-label":"Time since start"},mmss(elapsed())):!draft.wasSaved&&draft.date===localDate()&&h("button",{onclick:()=>{start();persist();render()}},"Start clock")),
+      idle&&h("label",{},h("select",{"aria-label":"Start a new session",onchange:e=>{if(!e.target.value)return;draft=newDraft(e.target.value);buildLast();draft=newDraft(e.target.value);msg=null;persist();render()}},h("option",{value:""},"New session..."),kinds.map(([v,t])=>h("option",{value:v},t))))),
+    ...draft.items.map(card),
+    addPanel(),finishPanel(),
+    saved.length?h("details",{},h("summary",{},"Fix a saved session"),h("p",{class:"muted"},idle?"Pick one to change it.":"Save what you have first, then pick one."),
+      saved.slice(0,12).map(s=>h("button",{class:"saved",disabled:!idle,onclick:()=>{draft=fromRows(s.rows);buildLast();msg=null;persist();render();scrollTo(0,0)}},h("span",{},nice(s.date)+", "+s.rows[0].session_type),h("span",{class:"muted"},[s.rows[0].total_min&&s.rows[0].total_min+" min",s.rows[0].total_kcal&&s.rows[0].total_kcal+" cal"].filter(Boolean).join(", "))))):"",
+    cfg&&devicePanel(),
+    h("details",{},h("summary",{},"What heart rate can tell you"),
+      h("p",{},"Same exercise, same reps, same weight: over months you want the reading to drift down. A higher reading when you did more reps or weight just means you worked harder."),
+      h("p",{},"The drop in the minute after you stop is the better signal, and you want it to get bigger. Cleveland Clinic calls 18 beats or more in one minute good, measured after your hardest effort and at rest. A lifting set is not a cardio test, so compare yourself with yourself."),
+      h("p",{},"One reading is noisy. Heat, sleep, caffeine, medicine and how long you rested all move it."),
+      h("p",{},h("a",{href:"https://my.clevelandclinic.org/health/articles/23490-heart-rate-recovery",rel:"noreferrer"},"Cleveland Clinic: heart rate recovery")))
+  ].filter(Boolean));
+  status();
+  app.querySelectorAll("details").forEach((d,i)=>{if(openDetails[i])d.open=true});
+  if(focus){const m=document.getElementById(focus);m&&m.scrollIntoView({block:"nearest"})}else scrollTo(0,y);
+}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch(e){}}
+setInterval(()=>{
+  const c=document.getElementById("clock");if(c)c.textContent=mmss(elapsed());
+  const mi=document.querySelector(".mins");if(mi&&mi!==document.activeElement){autoMin();if(mi.value!==String(draft.min))mi.value=draft.min}
+  const w=document.getElementById("watch");if(w&&watch)w.textContent="Stop "+mmss((Date.now()-watch.t)/1000);
+  const r=document.getElementById("rest");if(r&&rest){const n=60-Math.floor((Date.now()-rest.t)/1000);if(n>0)r.textContent=n+"s";else if(!rest.rang){rest.rang=true;r.textContent="Check now";beep()}}
+},250);
+if(!draft||!draft.items)draft=newDraft("core");
+else if(!hasEntries()&&!draft.wasSaved)draft=newDraft(["core","elliptical","blank"].includes(draft.kind)?draft.kind:"core");
+else if(draft.wasSaved&&!draft.dirty&&draft.date!==localDate())draft=newDraft("core");
+for(const it of draft.items)if(it.ex.startsWith("custom_")&&!EX[it.ex])EX[it.ex]={id:it.ex,name:it.name,cat:"strength",move:"",measure:"reps",equip:""};
+rebuildSaved();
+if(!hasEntries()&&!draft.wasSaved)draft=newDraft(draft.kind);
+render();refresh();
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
+addEventListener("online",refresh);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
