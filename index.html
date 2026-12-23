@@ -60,14 +60,20 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--acc);min-height:32px}
 details p,details li{font-size:15px;margin-top:8px}
 a{color:var(--acc)}
 nav{display:flex;gap:8px;max-width:720px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
-nav button{flex:1}nav button[aria-current]{background:var(--tint);border-color:var(--acc);font-weight:600}
+nav button{flex:1;padding:8px 6px}nav button[aria-current]{background:var(--tint);border-color:var(--acc);font-weight:600}
 [hidden]{display:none!important}
 #dash iframe{display:block;width:100%;border:0;margin-top:10px;height:calc(100dvh - 66px - env(safe-area-inset-top))}
+.oz{font:600 44px/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.taps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.taps button{min-height:60px;padding:8px 2px}.taps small{display:block;font-size:12px;font-weight:400}
+.drink{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+.amt{text-align:right;font-variant-numeric:tabular-nums}
+.wbar{display:grid;grid-template-columns:52px 1fr 92px;gap:10px;align-items:center;margin-top:10px;font-size:15px}
+.track{height:10px;border-radius:5px;background:var(--tint)}.track i{display:block;height:100%;border-radius:5px;background:var(--acc)}
 .saved{width:100%;text-align:left;margin-top:6px;display:flex;justify-content:space-between;gap:12px}
 @media(max-width:480px){.set>.n{width:100%;padding:0}h1{font-size:25px}}
 </style></head>
-<body><nav><button data-tab="log" aria-current="page">Log</button><button data-tab="dash">Dashboard</button></nav>
-<div class="wrap" id="app"></div><div id="dash" hidden></div>
+<body><nav><button data-tab="log" aria-current="page">Log</button><button data-tab="water">Water</button><button data-tab="dash">Dashboard</button></nav>
+<div class="wrap" id="app"></div><div class="wrap" id="water" hidden></div><div id="dash" hidden></div>
 <script>
 "use strict";
 const SEED={"exercises":[{"id":"elliptical","name":"Elliptical","cat":"cardio","move":"none","measure":"duration","equip":"machine"},{"id":"jumping_jack","name":"Jumping jacks","cat":"cardio","move":"none","measure":"duration","equip":"bodyweight"},{"id":"bike_ride","name":"Bike ride","cat":"cardio","move":"none","measure":"distance","equip":"bike"},{"id":"bowflex","name":"Bowflex","cat":"cardio","move":"none","measure":"duration","equip":"machine"},{"id":"yard_work","name":"Yard work","cat":"other","move":"none","measure":"duration","equip":"none"},{"id":"pt_stretches","name":"PT stretches","cat":"mobility","move":"none","measure":"check","equip":"bodyweight"},{"id":"hip_flexor_stretch","name":"Hip flexor stretch","cat":"mobility","move":"none","measure":"check","equip":"bodyweight"},{"id":"pigeon_stretch","name":"Modified pigeon stretch","cat":"mobility","move":"none","measure":"check","equip":"bodyweight"},{"id":"pull_up","name":"Pull-up (band assisted)","cat":"strength","move":"pull","measure":"reps","equip":"band"},{"id":"goblet_squat","name":"Kettlebell goblet squat","cat":"strength","move":"squat","measure":"reps","equip":"kettlebell"},{"id":"push_up_lean","name":"Push-up lean","cat":"strength","move":"push","measure":"reps","equip":"bodyweight"},{"id":"push_up_d","name":"D push-up","cat":"strength","move":"push","measure":"reps","equip":"bodyweight"},{"id":"push_up","name":"Push-up","cat":"strength","move":"push","measure":"reps","equip":"bodyweight"},{"id":"hip_thrust","name":"Hip thrust / glute bridge","cat":"strength","move":"hinge","measure":"reps","equip":"kettlebell"},{"id":"plank","name":"Plank","cat":"core","move":"core","measure":"duration","equip":"bodyweight"},{"id":"single_arm_row","name":"Single-arm dumbbell row","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"single_arm_overhead_press","name":"Single-arm overhead press","cat":"strength","move":"push","measure":"reps","equip":"dumbbell"},{"id":"bent_over_row","name":"Bent-over row","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"bent_over_fly","name":"Bent-over fly","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"incline_bench_press","name":"Incline bench press","cat":"strength","move":"push","measure":"reps","equip":"dumbbell"},{"id":"sit_up","name":"Weighted sit-up","cat":"core","move":"core","measure":"reps","equip":"dumbbell"},{"id":"crunch","name":"Crunch","cat":"core","move":"core","measure":"reps","equip":"bodyweight"},{"id":"static_lunge","name":"Static lunge","cat":"strength","move":"lunge","measure":"reps","equip":"bodyweight"},{"id":"reverse_lunge","name":"Reverse lunge","cat":"strength","move":"lunge","measure":"reps","equip":"bodyweight"},{"id":"forward_lunge","name":"Forward lunge","cat":"strength","move":"lunge","measure":"reps","equip":"bodyweight"},{"id":"band_pulldown","name":"Band pulldown","cat":"strength","move":"pull","measure":"reps","equip":"band"},{"id":"step_up","name":"Bench step-up","cat":"strength","move":"lunge","measure":"reps","equip":"dumbbell"},{"id":"farmers_carry","name":"Farmer's carry","cat":"carry","move":"carry","measure":"duration","equip":"kettlebell"},{"id":"hammer_curl","name":"Hammer curl","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"curl","name":"Curl","cat":"strength","move":"pull","measure":"reps","equip":"dumbbell"},{"id":"kb_half_kneeling_chop","name":"Kettlebell half-kneeling chop","cat":"core","move":"rotation","measure":"reps","equip":"kettlebell"},{"id":"kb_swing","name":"Kettlebell swing","cat":"strength","move":"hinge","measure":"reps","equip":"kettlebell"},{"id":"kb_around_the_world","name":"Kettlebell around-the-world","cat":"core","move":"rotation","measure":"reps","equip":"kettlebell"},{"id":"kb_bear_pull_through","name":"Kettlebell bear pull-through","cat":"core","move":"core","measure":"reps","equip":"kettlebell"},{"id":"dead_hang","name":"Dead hang","cat":"strength","move":"pull","measure":"duration","equip":"bodyweight"},{"id":"walk","name":"Walk","cat":"cardio","move":"none","measure":"distance","equip":"bodyweight"}],"last":{},"routine":[]};
@@ -261,17 +267,19 @@ async function sync(){
     const s=await fileOr("app/seed.json",null);
     if(s){const j=JSON.parse(s);SEED.last=j.last||{};store.set("seed",j);if(!store.get("routine",null)&&j.routine){routine=j.routine}}
     rebuildSaved();
+    await syncWater();
   }catch(e){syncErr=e.status?e.message:navigator.onLine===false||e instanceof TypeError?"No connection right now":e.message}
   busy=false;status();
   if(again){again=false;return sync()}
 }
+const left=()=>[waiting()&&waiting()+" workout(s)",wWaiting()&&wWaiting()+" day(s) of water"].filter(Boolean).join(" and ");
 function status(){
-  const s=document.getElementById("sync");if(!s)return;
-  s.textContent=!cfg?"Not set up yet. Entries stay on this device.":busy?"Syncing...":syncErr?syncErr+"."+(waiting()?" "+waiting()+" workout(s) waiting on this device.":""):waiting()?waiting()+" workout(s) waiting to send.":"Up to date with your private repository.";
+  const s=!cfg?"Not set up yet. Entries stay on this device.":busy?"Syncing...":syncErr?syncErr+"."+(left()?" "+left()+" waiting on this device.":""):left()?left()+" waiting to send.":"Up to date with your private repository.";
+  for(const id of["sync","wsync"]){const e=document.getElementById(id);if(e)e.textContent=s}
 }
 const typing=()=>["INPUT","TEXTAREA","SELECT"].includes((document.activeElement||{}).tagName);
 function freshen(){if(!hasEntries()&&!draft.wasSaved){const open=draft.items.filter(i=>i.open).map(i=>i.ex);draft=newDraft(draft.kind);draft.items.forEach(i=>{if(open.includes(i.ex))i.open=true})}}
-async function refresh(){await sync();if(!typing()&&!watch&&!rest){freshen();render()}}
+async function refresh(){await sync();if(!typing()&&!watch&&!rest){freshen();render();if(!document.getElementById("water").hidden)renderWater()}}
 
 async function save(){
   const bad=problems();
@@ -308,8 +316,80 @@ function setupPanel(){
 function devicePanel(){
   return h("details",{},h("summary",{},"This device"),h("p",{class:"muted"},"Connected to "+cfg.owner+"/"+cfg.repo+"."),
     h("div",{class:"row",style:"margin-top:8px"},h("button",{onclick:refresh},"Sync now"),
-    h("button",{disabled:waiting()>0,onclick:async()=>{cfg=null;files={};saved=[];SEED.last={};draft=newDraft("blank");for(const k of Object.keys(localStorage))if(k.startsWith("wlog."))localStorage.removeItem(k);routine=[];await idbClear().catch(()=>{});msg=null;render()}},"Remove key and data from this device")),
-    waiting()>0&&h("p",{class:"muted"},"Send the waiting workouts before removing."));
+    h("button",{disabled:!!left(),onclick:async()=>{cfg=null;files={};saved=[];water={};SEED.last={};draft=newDraft("blank");for(const k of Object.keys(localStorage))if(k.startsWith("wlog."))localStorage.removeItem(k);routine=[];await idbClear().catch(()=>{});msg=null;render()}},"Remove key and data from this device")),
+    left()&&h("p",{class:"muted"},"Send what is waiting before removing."));
+}
+
+/* ---------- water ---------- */
+const WCOLS=["entry_id","date","time","amount_oz","status"];
+let water=store.get("water",{}),wday=0,wmsg="",wtimer=null; /* water: {date:{rows,sha,dirty}} */
+const wDate=back=>{const d=new Date();d.setDate(d.getDate()-back);return localDate(d)};
+const wRows=d=>water[d]?water[d].rows.filter(r=>r.status==="logged"):[];
+const wTotal=d=>Math.round(wRows(d).reduce((a,r)=>a+Number(r.amount_oz),0)*10)/10;
+const wWaiting=()=>Object.values(water).filter(d=>d.dirty).length;
+const wCsv=rows=>[WCOLS.join(","),...rows.map(r=>WCOLS.map(c=>q(r[c])).join(","))].join("\n")+"\n";
+function wMerge(a,b){ /* union by id; a removed drink stays removed */
+  const m=new Map();for(const r of[...a,...b]){const o=m.get(r.entry_id);if(!o||r.status==="removed")m.set(r.entry_id,{...r})}
+  return[...m.values()].sort((x,y)=>(x.time||"")<(y.time||"")?-1:(x.time||"")>(y.time||"")?1:x.entry_id<y.entry_id?-1:1);
+}
+function wChange(d,fn){
+  const cur=water[d]||{rows:[],sha:""},next={rows:fn(cur.rows.map(r=>({...r}))),sha:cur.sha,dirty:Date.now()+Math.random()};
+  const was=water[d];water[d]=next;
+  try{mustSet("water",water)}catch(e){if(was)water[d]=was;else delete water[d];wmsg="Not saved: "+e.message+".";return renderWater()}
+  wmsg="";renderWater();clearTimeout(wtimer);wtimer=setTimeout(()=>refresh(),4000);
+}
+function wAdd(oz){
+  const n=Number(oz);if(!(n>0&&n<=200)){wmsg="Enter an amount between 1 and 200 oz.";return renderWater()}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  wChange(wDate(wday),rows=>[...rows,{entry_id:id,date:wDate(wday),time:wday?"":localStamp().slice(11),amount_oz:String(Math.round(n*10)/10),status:"logged"}]);
+}
+async function syncWater(){
+  for(const d of Object.keys(water)){
+    for(let t=0;water[d].dirty&&t<4;t++){
+      const mark=water[d].dirty,path="/contents/raw/water/"+d+".csv";
+      const meta=await gh(path).catch(e=>{if(e.status===404)return null;throw e});
+      if(meta){const theirs=parseCsv(await gh(path,{raw:true}));water[d].rows=wMerge(theirs,water[d].rows);water[d].sha=meta.sha}
+      const text=wCsv(water[d].rows);
+      try{const r=await gh(path,{method:"PUT",body:{message:"Water "+d,content:b64(text),...(meta?{sha:meta.sha}:{})}});
+        water[d].sha=r.content.sha;if(water[d].dirty===mark)water[d].dirty=0}
+      catch(e){if(e.status!==409&&e.status!==422)throw e}
+      mustSet("water",water);
+    }
+  }
+  const from=wDate(6);let list;
+  try{list=await gh("/contents/raw/water")}catch(e){if(e.status!==404)throw e;list=[]}
+  for(const f of list){
+    const d=f.name.slice(0,10);
+    if(f.type!=="file"||!/^\d{4}-\d\d-\d\d\.csv$/.test(f.name)||d<from||(water[d]&&water[d].sha===f.sha))continue;
+    const theirs=parseCsv(await gh("/contents/raw/water/"+f.name,{raw:true}));
+    const w=water[d];water[d]={rows:w&&w.dirty?wMerge(theirs,w.rows):theirs,sha:f.sha,dirty:w?w.dirty:0};
+  }
+  for(const d of Object.keys(water))if(d<from&&!water[d].dirty)delete water[d];
+  mustSet("water",water);
+}
+function renderWater(){
+  const box=document.getElementById("water"),d=wDate(wday),rows=wRows(d),tot=wTotal(d),goal=Number(store.get("watergoal",40))||0,home=Number(store.get("homebottle",28))||28;
+  const max=Math.max(goal,...[0,1,2,3,4,5,6].map(i=>wTotal(wDate(i))),1);
+  const other=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":"Other amount in ounces"});
+  box.replaceChildren(
+    h("h1",{},"Water"),h("p",{class:"muted",id:"wsync",role:"status"}),
+    h("div",{class:"row",style:"margin-top:14px"},[[0,"Today"],[1,"Yesterday"]].map(([n,t])=>h("button",{class:wday===n?"on":"","aria-pressed":String(wday===n),onclick:()=>{wday=n;wmsg="";renderWater()}},t))),
+    h("section",{class:"card panel",style:"margin-top:12px"},
+      h("p",{class:"oz","aria-live":"polite"},String(tot)+" oz"),
+      goal?h("p",{class:"muted"},tot>=goal?"You reached your "+goal+" oz target.":Math.round((goal-tot)*10)/10+" oz to your "+goal+" oz target."):"",
+      h("div",{class:"taps"},[[8,"Glass"],[20,"Half work"],[40,"Work bottle"],[home,"Home bottle"]].map(([n,t])=>h("button",{class:"primary",onclick:()=>wAdd(n)},"+"+n+" oz",h("small",{},t)))),
+      h("div",{class:"row",style:"margin-top:10px;align-items:flex-end"},h("label",{},"Other amount (oz)",other),h("button",{onclick:()=>wAdd(other.value)},"Add")),
+      h("p",{class:"msg bad",role:"status"},wmsg)),
+    rows.length?h("section",{class:"card panel",style:"margin-top:12px"},h("h2",{},wday?"Yesterday's drinks":"Today's drinks"),
+      [...rows].reverse().map(r=>h("div",{class:"drink"},h("span",{},r.time?new Date("2000-01-01T"+r.time).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):"No time"),h("span",{class:"amt"},r.amount_oz+" oz"),
+        h("button",{class:"link","aria-label":"Remove "+r.amount_oz+" ounces",onclick:()=>wChange(d,all=>all.map(x=>x.entry_id===r.entry_id?{...x,status:"removed"}:x))},"Remove")))):"",
+    h("section",{class:"card panel",style:"margin-top:12px"},h("h2",{},"Last 7 days"),
+      [0,1,2,3,4,5,6].map(i=>{const x=wDate(i),has=wRows(x).length>0,t=wTotal(x);return h("div",{class:"wbar"},h("span",{},i?new Date(x+"T12:00").toLocaleDateString("en-US",{weekday:"short"}):"Today"),h("span",{class:"track"},h("i",{style:"width:"+t/max*100+"%"})),h("span",{class:"amt"},has?t+" oz":"None logged"))})),
+    h("div",{class:"row",style:"margin-top:18px"},
+      h("label",{},"Daily target (oz)",h("input",{type:"text",inputmode:"numeric",class:"num",value:goal?String(goal):"",onchange:e=>{const n=Number(e.target.value);store.set("watergoal",n>0&&n<=400?n:"");renderWater()}})),
+      h("label",{},"Home bottle size (oz)",h("input",{type:"text",inputmode:"decimal",class:"num",value:String(home),onchange:e=>{const n=Number(e.target.value);if(n>0&&n<=200)store.set("homebottle",Math.round(n*10)/10);renderWater()}}))),
+    h("p",{class:"muted",style:"margin-top:6px"},"If a doctor limits or sets your fluids, use their number."));
+  status();
 }
 
 /* ---------- dashboard ---------- */
@@ -346,8 +426,8 @@ addEventListener("message",e=>{
 });
 function tab(t){
   for(const b of document.querySelectorAll("nav button")){if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
-  document.getElementById("app").hidden=t!=="log";document.getElementById("dash").hidden=t==="log";
-  if(t==="log"){render();scrollTo(0,0)}else openDash(dashPage);
+  for(const[id,n]of[["app","log"],["water","water"],["dash","dash"]])document.getElementById(id).hidden=t!==n;
+  if(t==="log"){render();scrollTo(0,0)}else if(t==="water"){wday=0;wmsg="";renderWater();scrollTo(0,0)}else openDash(dashPage);
 }
 /* ---------- save ---------- */
 function problems(){
@@ -580,7 +660,7 @@ rebuildSaved();
 if(!hasEntries()&&!draft.wasSaved)draft=newDraft(draft.kind);
 render();refresh();
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
-const BUILD="2026-12-22.2";
+const BUILD="2026-12-23.1";
 async function update(){
   if(typing()||watch||rest)return;
   try{const r=await fetch("./",{cache:"no-store"});if(!r.ok)return;
