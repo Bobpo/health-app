@@ -323,6 +323,8 @@ function devicePanel(){
 /* ---------- water ---------- */
 const WCOLS=["entry_id","date","time","amount_oz","status"];
 let water=store.get("water",{}),wday=0,wmsg="",wtimer=null; /* water: {date:{rows,sha,dirty}} */
+/* The target changed to 100 oz. Replace a target saved earlier once; edits made after that are kept. */
+if(store.get("watergoalrev",0)<2){store.set("watergoal",100);store.set("watergoalrev",2)}
 const wDate=back=>{const d=new Date();d.setDate(d.getDate()-back);return localDate(d)};
 const wRows=d=>water[d]?water[d].rows.filter(r=>r.status==="logged"):[];
 const wTotal=d=>Math.round(wRows(d).reduce((a,r)=>a+Number(r.amount_oz),0)*10)/10;
@@ -368,7 +370,7 @@ async function syncWater(){
   mustSet("water",water);
 }
 function renderWater(){
-  const box=document.getElementById("water"),d=wDate(wday),rows=wRows(d),tot=wTotal(d),goal=Number(store.get("watergoal",40))||0,home=Number(store.get("homebottle",28))||28;
+  const box=document.getElementById("water"),d=wDate(wday),rows=wRows(d),tot=wTotal(d),goal=Number(store.get("watergoal",100))||0,home=Number(store.get("homebottle",28))||28;
   const max=Math.max(goal,...[0,1,2,3,4,5,6].map(i=>wTotal(wDate(i))),1);
   const other=h("input",{type:"text",inputmode:"decimal",class:"num","aria-label":"Other amount in ounces"});
   box.replaceChildren(
@@ -660,7 +662,7 @@ rebuildSaved();
 if(!hasEntries()&&!draft.wasSaved)draft=newDraft(draft.kind);
 render();refresh();
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
-const BUILD="2026-12-23.1";
+const BUILD="2026-12-25.1";
 async function update(){
   if(typing()||watch||rest)return;
   try{const r=await fetch("./",{cache:"no-store"});if(!r.ok)return;
