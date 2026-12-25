@@ -379,7 +379,7 @@ function renderWater(){
     h("section",{class:"card panel",style:"margin-top:12px"},
       h("p",{class:"oz","aria-live":"polite"},String(tot)+" oz"),
       goal?h("p",{class:"muted"},tot>=goal?"You reached your "+goal+" oz target.":Math.round((goal-tot)*10)/10+" oz to your "+goal+" oz target."):"",
-      h("div",{class:"taps"},[[8,"Glass"],[20,"Half work"],[40,"Work bottle"],[home,"Home bottle"]].map(([n,t])=>h("button",{class:"primary",onclick:()=>wAdd(n)},"+"+n+" oz",h("small",{},t)))),
+      h("div",{class:"taps"},[[12,"Glass"],[20,"Half work"],[40,"Work bottle"],[home,"Home bottle"]].map(([n,t])=>h("button",{class:"primary",onclick:()=>wAdd(n)},"+"+n+" oz",h("small",{},t)))),
       h("div",{class:"row",style:"margin-top:10px;align-items:flex-end"},h("label",{},"Other amount (oz)",other),h("button",{onclick:()=>wAdd(other.value)},"Add")),
       h("p",{class:"msg bad",role:"status"},wmsg)),
     rows.length?h("section",{class:"card panel",style:"margin-top:12px"},h("h2",{},wday?"Yesterday's drinks":"Today's drinks"),
@@ -662,7 +662,7 @@ rebuildSaved();
 if(!hasEntries()&&!draft.wasSaved)draft=newDraft(draft.kind);
 render();refresh();
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
-const BUILD="2026-12-25.1";
+const BUILD="2026-12-25.2";
 async function update(){
   if(typing()||watch||rest)return;
   try{const r=await fetch("./",{cache:"no-store"});if(!r.ok)return;
